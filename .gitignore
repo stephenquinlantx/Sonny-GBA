@@ -1,0 +1,7 @@
+build/
+graphics/
+audio/
+*.gba
+*.elf
+*.sav
+__pycache__/

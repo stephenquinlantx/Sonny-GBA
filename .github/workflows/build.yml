@@ -1,0 +1,25 @@
+name: Build Sonny GBA ROM
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone Butano & Copy Common Font
+        run: |
+          git clone --depth 1 https://github.com/GValiente/butano.git ../butano
+          mkdir -p graphics include audio
+          cp ../butano/common/include/common_variable_8x8_sprite_font.h include/
+          cp ../butano/common/graphics/common_variable_8x8* graphics/
+      - name: Generate 4bpp GBA Sprites, Backgrounds & Audio
+        run: |
+          apt-get update && apt-get install -y python3-pil
+          python3 tools/generate_assets.py
+      - name: Compile GBA ROM
+        run: make -j$(nproc)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sonny_gba_rom
+          path: sonny_gba.gba
